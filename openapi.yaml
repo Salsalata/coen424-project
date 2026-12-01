@@ -10,7 +10,7 @@ info:
     - catalog-service: products and user events (Firestore in the cloud)
     - recommendation-service: recommendations. Built twice with the SAME
       contract: v1 (rules) and v2 (an AI agent using Gemini). A traffic-splitting
-      facade decides which version answers; clients cannot tell.
+      facade decides which version answers; clients need no change.
 
     Errors use one format everywhere: Problem Details (RFC 9457).
 servers:

@@ -251,3 +251,13 @@ What we actually ran, in order. Machine in brackets.
 | (Claude) `deploy/report.sh step`: counts only requests since the last `canary.sh` (time from `canary-history.log`); demo plan uses it, healthy step 120 s | keep warm-ups and the previous step out of the demo report | tested on the rehearsal's faulty step: 702 requests (= the load test's 702), v2 24.9%, 0% correct, 175/175 fell back |
 
 | (Claude) `docs/report/D4-report-draft.docx` from `template_report.docx` (IEEE format, 7 pages) + `docs/images/architecture.png` | D4 report draft from the repo's evidence; totals from all logged requests (v1 15,275; v2 3,627; logged model cost $3.04) | validator passed; yellow placeholders left for the team: members 3–4, contributions, Billing total, SwaggerHub publish date, quality verdicts, prompt-log location |
+
+### 2026-11-26: extra runs at 75% and 100% (outside the official canary)
+
+| Command | What it does | Result |
+| --- | --- | --- |
+| `deploy/canary.sh 75` + `report.sh 5` (no load yet) | try a 75% split | report empty: `canary.sh` only changes routing, no requests had been sent |
+| `loadtest.py --duration 180 --concurrency 4 --out step-75.json` + `deploy/report.sh step` | extra run at 75% | v2: 363 req (75.6%), 100% correct, 0 fallbacks, 5 retried, p95 2,456 ms, $0.00085/req, 0 errors: passes all 4 criteria. Model cost $0.31 |
+| `deploy/canary.sh 100` + `loadtest.py --duration 180 --concurrency 4 --out step2-100.json` | extra run at 100% | v2: 393 req, 100% correct, 0 fallbacks, 7 retried, p95 2,187 ms, $0.00085/req, 0 errors: passes all 4 criteria. Model cost $0.33 |
+| (Claude) `gcloud logging read` + `scripts/split_report.py`; `docs/canary-runbook.md` | per-version numbers for both runs | added as "Extra runs after the canary"; the official result (passed to 50%, rolled back at 100%) is unchanged |
+

@@ -141,3 +141,21 @@ full promotion, and clients saw 0 errors and 100% correct answers throughout (th
 Options beyond this project: reserved model capacity (Vertex AI Provisioned Throughput), a cap
 on concurrent agent loops per instance, or keeping v2 at a partial share.
 
+## Extra runs after the canary (2026-11-26, 75% and 100%)
+
+These two runs are **not part of the official canary**: they were made five days after it, 75% is
+not one of the runbook steps, and they did not follow the 10 → 25 → 50 → 100 sequence. Same
+healthy v2 revision (`00021`), same load (180 s, 4 threads), same criteria. Per-version numbers
+from Cloud Logging; client numbers from `step-75.json` and `step2-100.json`.
+
+| Run | v2 requests | v2 correct | v2 fallbacks | v2 requests retried | v2 p95 | v2 cost/req | clients: errors / correct (p95) | Against the criteria |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 75% (22:33-22:36 UTC) | 363 (75.6% of 480) | 100% | 0 | 5 (1.4%) | 2,456 ms | $0.00085 | 0% / 100% (2,312 ms) | passes all 4 |
+| 100% (22:41-22:44 UTC) | 393 (100%) | 100% | 0 | 7 (1.8%) | 2,187 ms | $0.00085 | 0% / 100% (2,253 ms) | passes all 4 |
+
+What this changes: the same v2 that failed at 100% on 2026-11-22 (85.59% correct, p95 6,431 ms,
+37% of requests hitting a hanging call) passed at 100% on 2026-11-26 with 1.8% retried. So the
+earlier failure was not a fixed limit of v2 at full traffic. It is **consistent with** Gemini's
+shared capacity varying over time, which these runs do not prove. One passing run does not show
+that 100% would pass reliably.
+
