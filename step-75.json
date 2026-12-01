@@ -1,0 +1,10 @@
+{
+  "requests": 480,
+  "requests_per_second": 2.67,
+  "errors_total": 0,
+  "error_rate_5xx_or_timeout_pct": 0.0,
+  "correct_pct": 100.0,
+  "latency_ms_p50": 1734.6,
+  "latency_ms_p95": 2312.3,
+  "latency_ms_p99": 5092.7
+}
