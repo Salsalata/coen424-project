@@ -14,7 +14,7 @@ at the end records what we actually ran, session by session.
 | 4. Google Cloud: catalog + v1 | **done 2026-11-05**: catalog + v1 live on Cloud Run, products in Firestore (URLs in the README) |
 | 5. v2 with real Gemini | **done 2026-11-21** except the team's quality verdicts: v2 deployed at 0% (tag `agent-v2`), `gemini-3.5-flash-lite` on `global`; quality comparison run (team verdicts pending) |
 | 6. Canary + rollback demo | **mostly done 2026-11-22**: canary by the book (pass 10/25/50%, rolled back at 100%), rollback demo in the cloud. Left: dashboard screenshots, SwaggerHub publish, demo plan |
-| 7. Report + slides + rehearsal | not started |
+| 7. Report + slides + rehearsal | **in progress 2026-12-02**: report, slides and script drafted, billing total filled in. Left: member contributions, speaker names, cloud facade test, rehearsal and backup recording |
 
 ---
 
@@ -261,3 +261,11 @@ What we actually ran, in order. Machine in brackets.
 | `deploy/canary.sh 100` + `loadtest.py --duration 180 --concurrency 4 --out step2-100.json` | extra run at 100% | v2: 393 req, 100% correct, 0 fallbacks, 7 retried, p95 2,187 ms, $0.00085/req, 0 errors: passes all 4 criteria. Model cost $0.33 |
 | (Claude) `gcloud logging read` + `scripts/split_report.py`; `docs/canary-runbook.md` | per-version numbers for both runs | added as "Extra runs after the canary"; the official result (passed to 50%, rolled back at 100%) is unchanged |
 
+### 2026-12-01 / 12-02: facade test, wording fixes, billing total
+
+| Command | What it does | Result |
+| --- | --- | --- |
+| (Claude) `scripts/check_facade.py` + `docs/facade-test.md`; run against the local router at 50%, scripted model | check that one URL gives the same contract from v1 and v2 | local: 40 requests, all 200, 0 contract violations, 1 JSON shape; **not yet run in the cloud** |
+| Wording in `openapi.yaml`, slides, script and report; `docs/demo-plan.md` | "clients cannot tell" became "clients need no change"; demo plan matches the script | contract validates |
+| Billing → Reports, November 1-30, grouped by service and by SKU | real cost for the report | CA$6.42 usage (Vertex AI 5.82, Cloud Run 0.33, Firestore reads 0.27), savings -6.42, **net CA$0.00** |
+|  |  |  |
