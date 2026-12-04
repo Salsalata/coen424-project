@@ -14,7 +14,7 @@ at the end records what we actually ran, session by session.
 | 4. Google Cloud: catalog + v1 | **done 2026-11-05**: catalog + v1 live on Cloud Run, products in Firestore (URLs in the README) |
 | 5. v2 with real Gemini | **done 2026-11-21** except the team's quality verdicts: v2 deployed at 0% (tag `agent-v2`), `gemini-3.5-flash-lite` on `global`; quality comparison run (team verdicts pending) |
 | 6. Canary + rollback demo | **mostly done 2026-11-22**: canary by the book (pass 10/25/50%, rolled back at 100%), rollback demo in the cloud. Left: dashboard screenshots, SwaggerHub publish, demo plan |
-| 7. Report + slides + rehearsal | **in progress 2026-12-02**: report, slides and script drafted, billing total filled in. Left: member contributions, speaker names, cloud facade test, rehearsal and backup recording |
+| 7. Report + slides + rehearsal | **in progress 2026-12-02**: report, slides and script drafted, billing total filled in. Cloud facade test passed 2026-12-03. Left: member contributions, speaker names, rehearsal and backup recording |
 
 ---
 
@@ -269,3 +269,11 @@ What we actually ran, in order. Machine in brackets.
 | Wording in `openapi.yaml`, slides, script and report; `docs/demo-plan.md` | "clients cannot tell" became "clients need no change"; demo plan matches the script | contract validates |
 | Billing → Reports, November 1-30, grouped by service and by SKU | real cost for the report | CA$6.42 usage (Vertex AI 5.82, Cloud Run 0.33, Firestore reads 0.27), savings -6.42, **net CA$0.00** |
 |  |  |  |
+
+### 2026-12-03: facade test in the cloud (teammate's MacBook)
+
+| Command | What it does | Result |
+| --- | --- | --- |
+| 3 × `curl` on the `agent-v2` tag URL | wake v2 | 200 in 2.0–2.4 s |
+| `deploy/canary.sh 50` + `python3 scripts/check_facade.py "$RECO" 40` + `deploy/report.sh step` | act as a client on the public URL, then look behind the facade | **PASS**: 40 × 200, 0 contract violations, 1 JSON shape; v1 15 / v2 25, both 100% correct, 0 fallbacks, v2 p95 1,945 ms, $0.017 in Gemini |
+| `deploy/canary.sh 0` + `check_facade.py "$RECO" 10` + `report.sh step` | control run, all on v1 | PASS; v1 10, v2 0; traffic left at v1 100% |

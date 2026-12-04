@@ -159,3 +159,18 @@ earlier failure was not a fixed limit of v2 at full traffic. It is **consistent 
 shared capacity varying over time, which these runs do not prove. One passing run does not show
 that 100% would pass reliably.
 
+## Facade test in the cloud (2026-12-03)
+
+Checks the contract's claim that one public URL serves both versions with the same contract
+(`docs/facade-test.md`, `scripts/check_facade.py`). Same revisions as above (v1 `00002`,
+v2 `00021`); 3 warm-up calls on the `agent-v2` tag URL (all 200, about 2 s each), outside the count.
+
+| Split | Client side (public URL, `limit=3`) | Behind the facade (`report.sh step`) |
+| --- | --- | --- |
+| 50/50 (21:24 UTC) | 40 requests: all 200, 0 contract violations, 1 JSON shape | v1 15, v2 25; both 100% correct, 0 fallbacks; p95 v1 139 ms, v2 1,945 ms; v2 $0.00067/req |
+| 0 (control, 21:28 UTC) | 10 requests: all 200, 0 violations, same JSON shape | v1 10, v2 0 |
+
+Result: **passes**. Both versions answered through the same URL, and every answer matched
+`openapi.yaml` with the same fields. Each request is routed on its own, so 25 of 40 to v2 is
+within the expected range. A client needs no change, but the versions are not indistinguishable:
+v2 is about 14 times slower at p95 and writes its own reasons.

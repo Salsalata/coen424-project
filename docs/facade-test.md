@@ -11,7 +11,7 @@ need no change."* This test checks both halves on the live Cloud Run services.
 **Time:** about 5 minutes. **Cost:** about 20 Gemini calls, roughly $0.02.
 **Tell the project owner before running it.** It only reads data (no events are written).
 
-## Before you start
+## Before start
 
 - Your gcloud account has access to the project (`roles/editor` is enough for these steps).
 - Nobody else is sending traffic or running `canary.sh` at the same time.
@@ -108,7 +108,13 @@ The test passes if step 4 prints `PASS`, step 5 shows both versions, and step 6 
 
 It proves that a client needs no change whichever version answers. It does **not** prove
 that the two are indistinguishable: v2 is slower (about 2 s against 80 ms) and words its
-reasons more freely than v1's templates.
+reasons more freely than v1's templates. Which is the information known only to us and distinguishable to the client.
+
+## Result (2026-12-03)
+
+Passed. 50/50: 40 requests, all 200, 0 contract violations, one JSON shape; v1 answered 15
+and v2 25, both 100% correct. Control at 0: 10 requests, all v1. Full numbers in
+`docs/canary-runbook.md`.
 
 ## Record the result
 
